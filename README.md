@@ -1,163 +1,179 @@
-# Kheewar — Full-stack Arabic Conversation World
+# Kheewar — Arabic Conversation Virtual World
 
-Kheewar adalah starter project website pembelajaran **Maharah Kalam** dengan dunia 3D, avatar, lokasi virtual, misi percakapan, chat ruang, autentikasi, dan opsi voice chat antarpengguna. Aplikasi ini dirancang untuk latihan **antarmanusia**, bukan percakapan dengan AI.
+Kheewar is a front-end prototype for a virtual world where people can practice Arabic conversation through private chibi-style avatars and themed meeting places.
 
-## Yang sudah tersedia
+## What's included
 
-- Landing page dan UI responsif berbahasa Indonesia.
-- Dunia 3D bergaya stylized dengan kafe yang lebih detail, material kayu, jendela, konter kopi, papan menu Arab, tanaman, furnitur, dan lampu gantung.
-- Lima lokasi/ruang: kafe, rumah, kantor, kampus, dan pasar.
-- Avatar dengan nama, bendera negara, wajah, pakaian, sepatu, gerakan idle, dan animasi jalan sederhana.
-- Kamera bebas: drag untuk memutar, scroll/pinch untuk zoom, serta pan untuk menggeser pandangan.
-- Kontrol keyboard (WASD/panah) dan D-pad layar sentuh untuk perangkat mobile.
-- Dukungan opsional untuk model `public/models/cafe.glb`/`cafe.gltf` dan `public/models/avatar.glb`/`avatar.gltf`; jika file tidak ada atau gagal dimuat, scene procedural digunakan sebagai fallback.
-- Mode demo yang bisa dibuka tanpa konfigurasi backend.
-- Login/registrasi Supabase Auth.
-- Supabase Realtime Presence/Broadcast untuk kehadiran avatar, posisi, dan chat ruang.
-- Chat ruang yang tersimpan ke tabel database saat Supabase sudah disiapkan.
-- Endpoint token LiveKit untuk voice chat WebRTC (opsional, perlu kredensial LiveKit).
-- SQL schema dan RLS dasar untuk profil, pesan, serta progres belajar.
+- Welcome / sign-up screen with name, Gmail address, password, and confirmation.
+- Avatar studio with custom inline SVG characters (Ikhwan and Akhwat). Avatars are drawn on a transparent canvas, not cropped from the supplied white-background reference photos.
+- Eight editable outfit colors for the upper clothing.
+- Six separate trouser colors for both avatars.
+- Six hijab colors for the Akhwat avatar.
+- Four hairstyle presets for the Ikhwan avatar; the eyes remain visible with every style.
+- Six accessory choices (none, glasses, cap, bag, flower, headphones) and five accessory colors. Accessories are drawn as part of the avatar SVG.
+- Live avatar preview that updates immediately when character, upper clothing, trouser color, hijab color, hairstyle, or accessory options change. The Akhwat avatar has a friendly smile and the Ikhwan avatar's fringe is positioned above the eyes.
+- Illustrated virtual map with five selectable conversation destinations.
+- Room preview with a chat interface, Arabic starter phrases, and a local message composer.
+- Pink-and-white interface inspired by the supplied chibi avatar and fantasy map references.
+- Profile saved in the current browser's localStorage so the demo can be reopened on the same device.
 
-## Persyaratan
+## Run locally
 
-- Node.js 20.9+ (disarankan Node.js 22 LTS)
-- npm
-- Akun GitHub dan Vercel untuk publikasi
-- Akun Supabase untuk autentikasi dan fitur multi-pengguna
-- Akun LiveKit Cloud (opsional) untuk voice chat
-
-## 1. Jalankan lokal
+Requirements: Node.js 18 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Tanpa env Supabase, website berjalan dalam **mode demo lokal**: UI, scene 3D, gerakan avatar, pergantian lokasi, misi, dan chat lokal dapat diuji. Demo lokal tidak menyambungkan pengguna dari perangkat/browser lain.
+Open the local URL printed by Vite (normally http://localhost:5173).
 
-Di Windows PowerShell, salin file contoh dengan:
+## Deploy to Vercel
 
-```powershell
-Copy-Item .env.example .env.local
-```
+1. Create a GitHub repository named `kheewar` (or another name you prefer).
+2. Upload the contents of this folder to the repository root. `package.json` and `index.html` must be at the root.
+3. Import the repository in Vercel.
+4. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`. These settings are also declared in `vercel.json`.
+5. Deploy. The visual prototype can run without environment variables; Supabase environment variables are required to activate live room presence, chat, and voice-call signaling.
 
-## 2. Aktifkan backend Supabase
+## Important prototype limitations
 
-1. Buat project di [Supabase](https://supabase.com/).
-2. Buka **Project Settings → API** (atau Connect) dan salin Project URL serta publishable/anon key.
-3. Isi `.env.local`:
+This version is a visual and interaction prototype, not yet a production multiplayer application:
 
-```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://PROJECT_ID.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
-```
+- Sign-up does not create a secure server account. The profile name and email are saved only in this browser. The password is validated in the form but is deliberately not stored or sent anywhere.
+- Without Supabase environment variables, room chat stays in local preview mode and the app does not fabricate online users.
+- Live room presence, broadcast chat, and one-to-one voice calling activate after the Supabase setup described below. Production moderation, account persistence, and stronger abuse controls remain additional deployment tasks.
 
-4. Buka **SQL Editor** di Supabase dan jalankan seluruh isi `supabase/schema.sql`.
-5. Di **Authentication → URL Configuration**, atur Site URL untuk lokal (`http://localhost:3000`) dan tambahkan redirect URL `http://localhost:3000/**`. Setelah deploy, tambahkan URL Vercel juga.
-6. Jalankan ulang `npm run dev`, daftar akun melalui `/login`, kemudian buka `/world`.
+## Recommended next integration
 
-**Catatan keamanan:** jangan pernah menaruh `service_role` key di `NEXT_PUBLIC_*`, GitHub, atau browser. Project ini hanya menggunakan public/anon key di browser dan cookie auth di server.
+Connect Supabase (Auth + Postgres + Realtime + Storage) or an equivalent backend to provide secure email authentication, user profiles, avatar inventory, live room presence, and real-time person-to-person messages. Add moderation, reporting, blocking, and privacy controls before opening rooms to the public.
 
-### Menguji realtime
-
-- Buka dua browser/perangkat berbeda.
-- Buat akun berbeda dan login ke kedua perangkat.
-- Pilih nama ruang yang sama, misalnya **Kafe Pemula**.
-- Presence dan posisi avatar dikirim melalui Supabase Realtime; pesan teks disiarkan melalui channel ruang dan disimpan di `conversation_messages`.
-- Untuk kebijakan channel yang lebih ketat, tambahkan Supabase Realtime Authorization/private-channel policies sebelum dipakai publik. Prototipe ini menggunakan channel bernama ruang untuk memudahkan uji awal.
-
-## 3. Aktifkan voice chat LiveKit (opsional)
-
-1. Buat project di [LiveKit Cloud](https://cloud.livekit.io/).
-2. Ambil WebSocket URL, API key, dan API secret.
-3. Isi environment variables:
-
-```dotenv
-NEXT_PUBLIC_LIVEKIT_URL=wss://YOUR_PROJECT.livekit.cloud
-LIVEKIT_API_KEY=YOUR_LIVEKIT_API_KEY
-LIVEKIT_API_SECRET=YOUR_LIVEKIT_API_SECRET
-```
-
-4. Restart server. Login dengan akun Supabase, buka ruang yang sama, lalu klik **Mulai voice**.
-
-Token LiveKit dibuat server-side setelah memverifikasi user Supabase. Jangan pernah mengirim API secret ke client. Untuk production, atur batas peserta, rate limit endpoint, moderasi, dan kebijakan privasi audio.
-
-## 4. Upload ke GitHub
-
-Gunakan repository yang sudah ada: `https://github.com/nadinbilla/Kheewar`. Jangan menambahkan `.env.local` ke repository. Buat branch pengembangan terlebih dahulu agar branch `main` tetap aman.
-
-```bash
-git switch -c improve-kheewar-3d
-git add components/WorldScene.tsx app/globals.css app/page.tsx app/login/page.tsx app/layout.tsx app/api/livekit/token/route.ts lib/config.ts middleware.ts public/models package.json README.md 3D_UPGRADE.md
-git commit -m "Improve Kheewar stylized 3D cafe"
-git push -u origin improve-kheewar-3d
-```
-
-
-## 5. Deploy ke Vercel
-
-1. Buka [Vercel](https://vercel.com/) dan pilih **Add New → Project**.
-2. Pilih repository `nadinbilla/Kheewar` yang sudah ada.
-3. Framework preset: Next.js; build command dan output dapat memakai default.
-4. Tambahkan environment variables yang sama seperti `.env.local` di Project Settings → Environment Variables. Tambahkan Supabase vars wajib; LiveKit vars hanya jika voice chat diaktifkan.
-5. Deploy.
-6. Tambahkan domain Vercel ke Supabase Auth → URL Configuration (Site URL dan Redirect URLs), lalu redeploy bila perlu.
-
-## Struktur utama
+## Project structure
 
 ```text
-app/
-  api/livekit/token/route.ts  # server endpoint untuk token voice room
-  login/page.tsx              # daftar dan masuk
-  world/page.tsx              # dunia belajar
-  page.tsx                    # landing page
-components/
-  WorldExperience.tsx         # state aplikasi, rooms, presence, chat, profil
-  WorldScene.tsx              # scene 3D dan kontrol avatar
-  VoiceChat.tsx               # UI koneksi LiveKit
-lib/
-  rooms.ts                    # konfigurasi ruang dan negara
-  supabase/                   # browser/server clients dan middleware
-supabase/schema.sql           # tabel, trigger profil, dan RLS
+kheewar/
+├── index.html
+├── package.json
+├── vite.config.js
+├── vercel.json
+├── public/
+│   ├── favicon.svg
+│   └── images/
+│       └── kheewar-world-map.webp
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    └── styles.css
 ```
 
-## Peningkatan visual 3D Kheewar
+### Avatar accessory sizing update
+- Cap crown and brim are widened to fit both Ikhwan and Akhwat head silhouettes.
+- Ikhwan glasses are lowered slightly; Akhwat glasses retain their previous approved position.
+- Ikhwan headphones use a wider headband and larger ear cups; Akhwat headphone sizing remains unchanged.
+- Compact avatar previews use a wider SVG viewBox so the enlarged accessories are not clipped.
 
-- Kafe sekarang menggunakan scene stylized procedural yang lebih rinci sebagai fallback bawaan.
-- `WorldScene.tsx` mendeteksi model lokal `public/models/cafe.glb`/`cafe.gltf` dan `public/models/avatar.glb`/`avatar.gltf`. Model tidak disertakan karena perlu dipilih berdasarkan lisensi dan kualitas; petunjuk format dan orientasi ada di `public/models/README.md`.
-- `cafe.glb` atau `cafe.gltf` menggantikan seluruh interior procedural jika tersedia dan berhasil dimuat. Normalisasikan ukuran serta titik asal model sesuai petunjuk sebelum digunakan.
-- `avatar.glb` atau `avatar.gltf` sebaiknya berupa karakter rigged dengan animasi bernama `Idle` dan `Walk`. Jika model tidak ada/gagal dimuat, avatar procedural tetap ditampilkan.
-- Kamera mendukung rotasi bebas, zoom, dan pan; perangkat sentuh mendapat kontrol D-pad untuk gerak avatar.
-- Kualitas gambar dibatasi pada DPR maksimum 1.45, memakai AdaptiveDpr saat interaksi berat, dan satu directional shadow map 1024 untuk menyeimbangkan detail dengan performa mobile.
 
-## Pengujian yang harus dilakukan setelah instalasi dependency
+## Kheewar 3D World Prototype
+- Replaced the old map with a custom low-poly 3D-style world illustration.
+- Eight clickable destinations: Home, Perpustakaan, Café, Lounge, Plaza, Souq/Market, Garden, and Study Hall.
+- Selecting a map marker or destination card updates the selected location; double-clicking a map marker enters it.
+- Each destination opens a themed game-like scene with clickable objects. Clicking an object reveals an Arabic phrase, Indonesian meaning, and a button to place the phrase in the chat composer.
+- The room chat remains a local prototype. It is not yet connected to other users in real time; a realtime backend such as Supabase is a later integration step.
 
-```bash
-npm install
-npm run build
-npm run dev
-```
 
-Buka `/world`, lalu uji rotasi kamera dengan drag, zoom dengan scroll/pinch, pan kamera, gerak WASD, dan D-pad pada HP. Uji juga mode demo dan backend yang dikonfigurasi. Build penuh belum dapat diverifikasi di lingkungan pembuatan arsip karena akses registry npm mengalami kegagalan DNS (`EAI_AGAIN`); jalankan `npm run build` di laptop atau CI sebelum deploy.
+## Immersive game home (reference-matched)
 
-## Batasan prototype saat ini
+The world screen uses the supplied 16:9 Kheewar game-home artwork as its full-screen scene. Transparent accessible hit areas make the eight destination plaques clickable, while the left navigation, profile edit, coin/gem shortcuts, notifications, settings, and the large destination button open working prototype panels. The destination selector opens all eight rooms. Each room continues to use the existing interactive vocabulary scene and conversation UI.
 
-- Aset GLB/GLTF eksternal tidak disertakan; scene procedural tetap berjalan sampai kamu menambahkan model yang lisensinya sesuai.
-- Mode demo hanya lokal; realtime antarpengguna memerlukan Supabase yang dikonfigurasi dan dua akun berbeda.
-- Voice chat memerlukan akun LiveKit, konfigurasi server, dan izin mikrofon.
-- Pencarian partner otomatis, daftar teman persisten, moderasi lanjutan, dan evaluasi pelafalan belum diimplementasikan penuh.
-- Chat persisten memerlukan SQL schema dan kebijakan RLS diterapkan dengan benar.
-- Sebelum peluncuran publik, tinjau aturan Realtime channel, pembatasan spam, validasi profil, laporan/blokir, dan kebijakan perlindungan pengguna.
+The map background is `public/images/kheewar-magical-learning-hub.webp`. The reference artwork contains a sample profile card; the application covers that sample with a native, responsive profile component that displays the signed-in demo user's actual inline-SVG avatar, name, level, XP progress, and edit action. The welcome-page logo uses a matching cream-and-brown embossed game wordmark with crown details. Multiplayer and live currency persistence are not enabled in this frontend prototype.
 
-## Troubleshooting
 
-- **Canvas kosong:** gunakan browser WebGL modern, perbarui driver grafis, lalu buka DevTools Console.
-- **Tidak bisa daftar:** periksa Supabase URL/key, email confirmation, dan Redirect URLs.
-- **Pengguna tidak muncul:** pastikan kedua akun memakai `room_id` yang sama, Supabase Realtime aktif, dan browser tidak memblokir koneksi.
-- **Pesan tidak tersimpan:** jalankan `supabase/schema.sql` dan periksa policy/RLS.
-- **Voice chat gagal:** periksa LiveKit URL/key/secret, login Supabase, izin mikrofon, dan URL `wss://`.
+## Full-map alignment fix
 
-## Lisensi
+The desktop game home keeps the original map artwork at its native 16:9 aspect ratio.
+The image and all transparent destination/menu hit areas now share one centered artboard,
+so the browser no longer crops the top and bottom of the map while leaving click targets
+behind. Wide screens use a softly blurred map backdrop to fill the side margins.
 
-Starter project ini dapat kamu modifikasi untuk proyek pembelajaranmu. Periksa lisensi masing-masing dependency dan aset tambahan yang kamu gunakan.
+
+## 3D welcome branding and native profile card update
+- Matched the welcome-page Kheewar logo to the in-game wordmark: cream-gold rounded letters, thick dark outline, crown, and sparkle.
+- Removed the small Arabic tagline from the wordmark lockup so the logo reads like the map logo.
+- Replaced the fixed sample profile visible in the map artwork with a native responsive profile card.
+- The native profile card uses the user's current inline-SVG avatar, name, level, XP bar, and a working edit-avatar button; it no longer displays the sample avatar baked into the artwork.
+- Kept all map destinations and their transparent hit areas aligned to the same 16:9 scene.
+
+
+## World avatar and travel update
+
+- The in-world map character now uses full-body chibi image assets instead of the flat avatar-editor SVG.
+- The map sprite switches automatically: Ikhwan selection shows the boy; Akhwat selection shows the hijab girl.
+- Clicking a destination label or choosing a place from the destination dialog animates the avatar walking across the map, then opens that destination.
+- The same gender-matched 3D-style avatar is shown inside the destination scene and in the small world profile.
+- The avatar editor remains available for character selection and appearance settings. The current full-body world sprites use their own default outfit artwork; recoloring those 3D sprites is a later asset-customization step.
+
+
+## Single-avatar travel fix
+
+- Removed the character baked into the game-home background artwork. The map now contains only the environment and destination artwork.
+- The current user's full-body avatar is rendered once by `MapScreen` as the single in-world player sprite.
+- Selecting a destination moves that same sprite from its current position to the selected map position; it does not create a second character.
+- The profile portrait remains a separate small UI element and is not a second in-world character.
+
+
+## Preview pembaruan avatar dan perjalanan
+
+Pembaruan ini menghubungkan avatar yang dipilih pada Avatar Studio dengan karakter di peta, kartu profil, dan ruang destinasi. Karakter dunia menggunakan data avatar yang sama, termasuk jenis karakter, warna pakaian, warna celana, hijab atau gaya rambut, serta aksesori.
+
+Peta juga menerima lapisan warna lembut dari palet avatar yang dipilih. Ketika pengguna memilih destinasi, aplikasi menampilkan jalur bertitik, penanda langkah, panel petunjuk perjalanan, dan animasi avatar yang mengikuti titik-titik rute sebelum membuka ruang tujuan.
+
+### Uji sebelum deployment
+
+1. Jalankan `npm install`.
+2. Jalankan `npm run dev` untuk memeriksa aplikasi secara lokal.
+3. Buat akun atau buka profil yang sudah tersimpan, lalu pilih avatar dan warna yang berbeda.
+4. Masuk ke peta dan pastikan avatar utama, avatar profil, serta avatar di ruang tujuan memakai tampilan yang sama.
+5. Klik salah satu destinasi dan amati jalur, tiga petunjuk langkah, serta pergerakan karakter.
+6. Jalankan `npm run build` sebelum mengunggah isi folder proyek ke repository GitHub.
+
+
+
+## Study Hall 3D artwork and destination-only multiplayer
+
+The Study Hall scene now uses a dedicated 3D classroom illustration in `public/images/study-hall-3d.png`, matching the warm, polished game-art direction of the Kheewar home screen. Interactive hotspots sit over real classroom objects rather than displaying large emoji props. The room includes the classroom board, wall clock, teacher desk, student desks, books, stationery, paper plane, backpack, bookshelf, and windows.
+
+### Enable real users in each destination
+
+The frontend uses Supabase Auth and Supabase Realtime. Every destination has a separate channel named `destination:<place-id>`. Presence, chat messages, and voice-call signaling travel only through the active destination channel. Leaving a destination unsubscribes from that channel. The room member list is populated from live presence; the application does not invent sample online users.
+
+1. Create a Supabase project.
+2. In Supabase, enable **Anonymous Sign-Ins** under Authentication providers. The current Kheewar prototype still uses its local profile form, while Supabase issues a separate anonymous realtime identity for each browser session.
+3. Open the Supabase SQL Editor and run `supabase/realtime-policies.sql`.
+4. Copy `.env.example` to `.env` and fill in the Supabase project URL and publishable/anon key:
+
+   ```env
+   VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+   ```
+
+5. Install and run the project again:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+6. Add the same two environment variables in Vercel Project Settings > Environment Variables, then redeploy.
+
+### Voice calling
+
+A user can call another user only when both users appear in the same destination's live member list. The prototype uses browser WebRTC audio with Supabase Realtime as the signaling channel. The recipient must accept the incoming call and grant microphone permission. Calls are one-to-one; the room chat and member presence support multiple users.
+
+The included WebRTC configuration uses a public STUN server for initial testing. Some networks and restrictive NAT/firewall environments require a TURN relay server for reliable calls. For production, configure a TURN service and issue short-lived TURN credentials from a server endpoint. Do not place permanent TURN secrets or Supabase service-role keys in `VITE_` variables or browser code.
+
+### Current integration boundaries
+
+- Real-time presence and chat require the Supabase project settings above. Without them, the app explicitly shows preview mode.
+- Voice calls use one-to-one WebRTC and require HTTPS (Vercel provides HTTPS), microphone permission, and a working network path between peers.
+- The current signup form is still a local prototype. Supabase anonymous auth supplies the realtime identity, not a permanent email/password account. A production release should connect the signup form to Supabase Auth and add profile persistence, blocking/reporting, moderation, rate limits, and destination membership controls.
+- The SQL policies permit authenticated app users to use Kheewar destination topics. A production deployment should add stronger authorization, abuse controls, and a TURN relay before opening the rooms publicly.

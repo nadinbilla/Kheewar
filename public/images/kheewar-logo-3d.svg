@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="190" viewBox="0 0 620 190" role="img" aria-labelledby="title desc">
+  <title id="title">Kheewar</title>
+  <desc id="desc">Logo Kheewar bergaya game 3D dengan huruf krem keemasan, outline cokelat tebal, mahkota, dan kilau.</desc>
+  <defs>
+    <linearGradient id="letterFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9d9"/>
+      <stop offset=".38" stop-color="#fff0b8"/>
+      <stop offset=".72" stop-color="#f7d77f"/>
+      <stop offset="1" stop-color="#e7b75b"/>
+    </linearGradient>
+    <linearGradient id="crownFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4bd"/>
+      <stop offset=".45" stop-color="#f6c95d"/>
+      <stop offset="1" stop-color="#c9852f"/>
+    </linearGradient>
+    <filter id="logoShadow" x="-20%" y="-35%" width="150%" height="185%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
+      <feOffset in="blur" dx="2" dy="7" result="offset"/>
+      <feColorMatrix in="offset" type="matrix" values="0 0 0 0 .20 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .65 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#logoShadow)">
+    <!-- Crown silhouette and jewel tips -->
+    <path d="M75 55 L88 19 L116 42 L143 8 L169 42 L198 19 L207 64 L75 64Z" fill="url(#crownFill)" stroke="#63351f" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M85 57 L197 57 L191 73 L91 73Z" fill="#e6a941" stroke="#63351f" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M91 54 L190 54" stroke="#fff5c9" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <circle cx="88" cy="18" r="7" fill="#fff6d2" stroke="#a56a2c" stroke-width="2"/>
+    <circle cx="143" cy="7" r="8" fill="#fff6d2" stroke="#a56a2c" stroke-width="2"/>
+    <circle cx="199" cy="18" r="7" fill="#fff6d2" stroke="#a56a2c" stroke-width="2"/>
+
+    <!-- Creamy rounded lettering with the dark outline used by the in-game logo -->
+    <text x="25" y="151" font-family="Arial Rounded MT Bold,Trebuchet MS,Arial,sans-serif" font-size="116" font-weight="1000" letter-spacing="-7" fill="url(#letterFill)" stroke="#fff1c8" stroke-width="28" stroke-linejoin="round" paint-order="stroke fill">Kheewar</text>
+    <text x="25" y="151" font-family="Arial Rounded MT Bold,Trebuchet MS,Arial,sans-serif" font-size="116" font-weight="1000" letter-spacing="-7" fill="url(#letterFill)" stroke="#59301f" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill">Kheewar</text>
+    <text x="25" y="151" font-family="Arial Rounded MT Bold,Trebuchet MS,Arial,sans-serif" font-size="116" font-weight="1000" letter-spacing="-7" fill="url(#letterFill)" stroke="#9c612e" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill">Kheewar</text>
+    <path d="M77 82 Q245 51 470 81" fill="none" stroke="#fffbe7" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M557 34 L566 54 L586 63 L566 72 L557 92 L548 72 L528 63 L548 54Z" fill="#fff2b7" stroke="#b87931" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="599" cy="113" r="5" fill="#fff1bd"/>
+    <circle cx="19" cy="76" r="4" fill="#fff1bd"/>
+  </g>
+</svg>
